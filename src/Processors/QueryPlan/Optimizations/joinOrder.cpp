@@ -872,7 +872,7 @@ DPJoinEntryPtr optimizeJoinOrder(QueryGraph query_graph, const QueryPlanOptimiza
     for (JoinOrderAlgorithm algorithm : optimization_settings.query_plan_optimize_join_order_algorithm)
     {
         if (algorithm == JoinOrderAlgorithm::AUTO)
-            algorithm = query_graph.relation_stats.size() > 9 ? JoinOrderAlgorithm::GREEDY : JoinOrderAlgorithm::DPSIZE;
+            algorithm = query_graph.relation_stats.size() < optimization_settings.join_order_auto_algorithm_greedy_threshold ? JoinOrderAlgorithm::DPSIZE : JoinOrderAlgorithm::GREEDY;
         join_order_algorithms.emplace_back(algorithm);
     }
 

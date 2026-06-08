@@ -2427,9 +2427,12 @@ DECLARE(BoolAuto, query_plan_join_swap_table, Field("auto"), R"(
     - 'false': Never swap tables (the right table is the build table).
     - 'true': Always swap tables (the left table is the build table).
 )", 0) \
-DECLARE(UInt64, query_plan_optimize_join_order_limit, 10, R"(
-    Optimize the order of joins within the same subquery. Currently only supported for very limited cases.
+DECLARE(UInt64, query_plan_optimize_join_order_limit, 100, R"(
+    Optimize the order of joins within the same subquery when dpsize is the join reordering algorithm.
     Value is the maximum number of tables to optimize.
+)", 0) \
+DECLARE(UInt64, join_order_auto_algorithm_greedy_threshold, 10, R"(
+    When query_plan_optimize_join_order_algorithm is set to auto, then dpsize will be selected if the number of joins is less than this value.
 )", 0) \
 DECLARE(UInt64, query_plan_optimize_join_order_randomize, 0, R"(
 When non-zero, the join order optimizer uses randomly generated cardinalities and NDVs instead of real statistics.
@@ -8280,6 +8283,7 @@ Maximum number of texts to include in a single HTTP request made by `aiEmbed`. T
     MAKE_OBSOLETE(M, Bool, allow_experimental_qbit_type, true) \
     MAKE_OBSOLETE(M, Bool, enable_qbit_type, true) \
     MAKE_OBSOLETE(M, Bool, allow_experimental_alias_table_engine, false) \
+
     \
     MAKE_OBSOLETE(M, Milliseconds, async_insert_stale_timeout_ms, 0) \
     MAKE_OBSOLETE(M, StreamingHandleErrorMode, handle_kafka_error_mode, StreamingHandleErrorMode::DEFAULT) \
