@@ -231,6 +231,18 @@ ColumnStatisticsPtr buildNullableInt32Stats(
     return stats;
 }
 
+void checkSerializedSizeMatchesPayload(IStatistics & stat)
+{
+    String serialized;
+    WriteBufferFromString out(serialized);
+    stat.serialize(out);
+    out.finalize();
+
+    auto serialized_size = stat.getSerializedSize();
+    ASSERT_TRUE(serialized_size.has_value());
+    EXPECT_EQ(*serialized_size, serialized.size());
+}
+
 /// Estimate the row count for a SQL boolean expression evaluated against `estimator`.
 template <class Estimator>
 Float64 estimateRowsFor(Estimator & estimator, const String & expression)
@@ -246,6 +258,25 @@ Float64 estimateRowsFor(Estimator & estimator, const String & expression)
     return static_cast<Float64>(estimator->estimateRelationProfile(nullptr, node).rows);
 }
 
+}
+
+TEST(Statistics, ExactSerializedSizeMatchesPayload)
+{
+    auto data_type = std::make_shared<DataTypeUInt64>();
+    auto column = data_type->createColumn();
+    for (UInt64 value : {1, 2, 3, 3, 5, 8, 13, 13, 13, 21})
+        column->insert(value);
+
+    std::vector<StatisticsType> types{StatisticsType::Basic, StatisticsType::MinMax};
+#if USE_DATASKETCHES
+    types.push_back(StatisticsType::CountMinSketch);
+#endif
+
+    auto stats = createTestStats(types, data_type);
+    stats->build(std::move(column));
+
+    for (const auto & [_, stat] : stats->getStats())
+        checkSerializedSizeMatchesPayload(*stat);
 }
 
 #if USE_DATASKETCHES
