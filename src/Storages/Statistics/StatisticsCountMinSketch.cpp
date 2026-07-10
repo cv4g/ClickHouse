@@ -77,9 +77,16 @@ void StatisticsCountMinSketch::merge(const StatisticsPtr & other_stats)
 
 void StatisticsCountMinSketch::serialize(WriteBuffer & buf)
 {
-    Sketch::vector_bytes bytes = sketch.serialize();
-    writeIntBinary(static_cast<UInt64>(bytes.size()), buf);
-    buf.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+    writeIntBinary(static_cast<UInt64>(sketch.get_serialized_size_bytes()), buf);
+    sketch.serialize_to([&buf](const void * data, size_t size)
+    {
+        buf.write(static_cast<const char *>(data), size);
+    });
+}
+
+std::optional<UInt64> StatisticsCountMinSketch::getSerializedSize() const
+{
+    return sizeof(UInt64) + sketch.get_serialized_size_bytes();
 }
 
 void StatisticsCountMinSketch::deserialize(ReadBuffer & buf, StatisticsFileVersion /*version*/)
