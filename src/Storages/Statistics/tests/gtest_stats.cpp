@@ -267,7 +267,12 @@ TEST(Statistics, ExactSerializedSizeMatchesPayload)
     for (UInt64 value : {1, 2, 3, 3, 5, 8, 13, 13, 13, 21})
         column->insert(value);
 
-    auto stats = createTestStats({StatisticsType::Basic, StatisticsType::MinMax}, data_type);
+    std::vector<StatisticsType> types{StatisticsType::Basic, StatisticsType::MinMax};
+#if USE_DATASKETCHES
+    types.push_back(StatisticsType::CountMinSketch);
+#endif
+
+    auto stats = createTestStats(types, data_type);
     stats->build(std::move(column));
 
     for (const auto & [_, stat] : stats->getStats())
